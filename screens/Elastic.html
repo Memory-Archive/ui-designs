@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Place · Dahab, living constellation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9FF2CF}a:hover{color:#D8FFEE}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:rgba(110,240,194,.35)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#6EF0C2;margin-top:-10px;box-shadow:0 0 16px #2FE0A0}
+input[type=range]::-moz-range-track{height:2px;background:rgba(110,240,194,.35)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#6EF0C2;box-shadow:0 0 16px #2FE0A0}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.up{animation:up .4s cubic-bezier(.2,.9,.2,1) both}
+</style>
+<style>html,body{margin:0;height:100%;background:#03050c;overflow:hidden}body{display:flex;justify-content:center;align-items:flex-start}#dc-root{width:390px;height:844px;flex:none;transform-origin:50% 0}</style>
+<script src="dc-lite.js"></script>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-tpl">
+
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #060914; color: #E8F4EF; font-family: 'Space Grotesk', system-ui, sans-serif; user-select: none; -webkit-user-select: none">
+<canvas data-elastic="1" ref="{{canvasRef}}" width="390" height="844" style="position: absolute; inset: 0; width: 390px; height: 844px; touch-action: none" aria-label="Dahab's memories as an elastic constellation. Drag stars, tap one to open it."></canvas>
+
+<div style="position: absolute; left: 0; right: 0; top: 0; padding: 18px 22px 0; pointer-events: none">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #8FA6A0; letter-spacing: .16em; margin-top: 4px"><a href="Places.html" aria-label="Back to places" style="pointer-events: auto; height: 40px; width: 40px; border-radius: 999px; border: 1px solid rgba(110,240,194,.35); background: rgba(6,9,20,.35); color: #E8F4EF; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 16px; letter-spacing: 0">←</a><span>SOUTH SINAI</span></div>
+<h1 style="margin: 10px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 48px; line-height: .95; letter-spacing: -.04em">Dahab</h1>
+<div style="margin-top: 6px; font-size: 13px; color: #8FA6A0"><span style="color: #6EF0C2">{{shown}}</span> of 12 stars lit · {{yearLabel}}</div>
+</div>
+
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+<div class="up" key="{{selKey}}" style="position: absolute; left: 16px; right: 16px; bottom: 150px; padding: 14px 16px; border-radius: 20px; background: rgba(13,22,30,.92); border: 1px solid rgba(110,240,194,.35)">
+<a href="Memory.html" style="position: absolute; right: 14px; top: 14px; height: 34px; padding: 0 12px; border-radius: 999px; background: #6EF0C2; color: #06110D; font-size: 12px; font-weight: 700; display: flex; align-items: center; text-decoration: none">Open</a>
+<div style="font-size: 11px; letter-spacing: .14em; color: #6EF0C2">{{sel.when}}</div>
+<div style="margin-top: 4px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px">{{sel.title}}</div>
+<div style="margin-top: 2px; font-size: 12px; color: #8FA6A0">{{sel.meta}}</div>
+</div>
+</sc-if>
+
+<div style="position: absolute; left: 16px; right: 16px; bottom: 24px; padding: 12px 16px 8px; border-radius: 22px; background: rgba(13,22,30,.85); border: 1px solid rgba(110,240,194,.2)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<label for="time" style="font-size: 11px; letter-spacing: .14em; color: #8FA6A0">SCRUB THROUGH TIME</label>
+<button type="button" onClick="{{play}}" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 0; background: #6EF0C2; color: #06110D; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">{{playLabel}}</button>
+</div>
+<input id="time" type="range" min="0" max="1000" value="{{time}}" onInput="{{scrub}}" onChange="{{scrub}}">
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #8FA6A0"><span>Dec 2023</span><span>2024</span><span>2025</span><span>Mar 2026</span></div>
+</div>
+</div>
+</template>
+<script type="text/x-dc">const NAMES = {"e2904ce9d7e62327968c3169a07a27f3": "dahab-day", "b9de8819c9b0a9b37f3810ee5a50a489": "city-day", "a44028fa74ee589f274b618a201c1cb2": "dahab-dusk", "0b7dadb17594bc8b3065a3b731700029": "coast-dusk", "5c3e948d21f2bf97bca8fd8d2eaeb5a8": "dahab-now"};
+
+class Component extends DCLogic {
+  componentDidMount() {
+    this.findT = setTimeout(() => { if (!this.cv) { const el = document.querySelector('canvas[data-elastic]'); if (el) { this.cv = el; this.boot(); } } }, 60);
+  }
+  componentWillUnmount() { this.dead = true; clearTimeout(this.findT); if (this.raf) cancelAnimationFrame(this.raf); if (this.cleanup) this.cleanup(); }
+
+  renderVals() {
+    if (!this._ref) this._ref = (el) => { if (el && el !== this.cv) { this.cv = el; this.boot(); } };
+    const st = this.state || {};
+    const time = st.time == null ? 1000 : st.time;
+    const year = 2023.92 + (time / 1000) * 2.25;
+    return {
+      canvasRef: this._ref,
+      time,
+      shown: st.shown == null ? 12 : st.shown,
+      yearLabel: time >= 999 ? 'today' : (['Dec', 'Mar', 'Jun', 'Sep'][Math.floor((year % 1) * 4)] + ' ' + Math.floor(year)),
+      scrub: (e) => { const v = Number(e.target.value); this.timeTarget = v; this.playing = false; this.setState({ time: v, playing: false }); },
+      play: () => { this.playing = !this.playing; if (this.playing && (this.timeNow || 0) >= 999) { this.timeNow = 0; } this.setState({ playing: this.playing }); },
+      playLabel: st.playing ? 'Pause' : '▶ Replay your story',
+      hasSel: !!st.sel,
+      sel: st.sel || { when: '', title: '', meta: '' },
+      selKey: st.selKey || 0
+    };
+  }
+
+  boot() {
+    if (this.started) return;
+    this.started = true;
+    const cv = this.cv, W = 390, H = 844, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let seed = 5; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const glow = document.createElement('canvas'); glow.width = glow.height = 64;
+    const g = glow.getContext('2d'); const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    rg.addColorStop(0, 'rgba(230,255,246,1)'); rg.addColorStop(.18, 'rgba(110,240,194,.9)'); rg.addColorStop(.45, 'rgba(47,181,136,.25)'); rg.addColorStop(1, 'rgba(47,181,136,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+    const star = (x, y, r, a) => { const s = r * 7; ctx.globalAlpha = Math.max(0, Math.min(1, a)); ctx.drawImage(glow, x - s, y - s, s * 2, s * 2); };
+    const B = 'assets/';
+    const ph = { D: 'e2904ce9d7e62327968c3169a07a27f3', S: 'a44028fa74ee589f274b618a201c1cb2', W: '0b7dadb17594bc8b3065a3b731700029', C: 'b9de8819c9b0a9b37f3810ee5a50a489', F: '5c3e948d21f2bf97bca8fd8d2eaeb5a8' };
+    const img = {}; Object.keys(ph).forEach((k) => { const im = new Image(); im.src = B + (NAMES[ph[k]] || ph[k]) + '.jpg'; img[k] = im; });
+
+    // [x, y, size, title, when, meta, photo, time 0..1000]
+    const data = [
+      [90, 260, 3, 'Arrival night', '3 DEC 2023', 'Camp by the lagoon', 'S', 0],
+      [170, 220, 3.6, 'Dahab with the cousins', '3 DEC 2023 · 3 YEARS AGO TODAY', 'Blue Hole · 4 photos', 'D', 30],
+      [225, 300, 4.4, 'The Blue Hole dive', '4 DEC 2023', 'Blue Hole · 6 photos', 'W', 60],
+      [320, 270, 2.6, 'Sunrise from the canyon', '5 DEC 2023', 'Colored Canyon', 'S', 90],
+      [335, 370, 2.8, 'Lighthouse coffee', '6 DEC 2023', 'Lighthouse · note only', 'C', 120],
+      [260, 440, 3.8, 'Back with friends', '14 JUL 2024', 'Eel Garden · 5 photos', 'W', 330],
+      [185, 400, 3, 'Night swim', '15 JUL 2024', 'Lagoon · 2 photos', 'D', 350],
+      [110, 450, 2.6, 'Bedouin dinner', '16 JUL 2024', 'Wadi Gnai', 'F', 370],
+      [80, 540, 2.2, 'Last morning', '17 JUL 2024', 'Lagoon · 1 photo', 'S', 390],
+      [290, 540, 2.6, 'Solo weekend', '2 MAR 2026', 'Mashraba · 3 photos', 'C', 900],
+      [140, 330, 2, 'Market walk', '3 MAR 2026', 'Assala · 2 photos', 'F', 930],
+      [345, 470, 2, 'Goodbye sea', '4 MAR 2026', 'Lighthouse · 1 photo', 'W', 960]
+    ];
+    const nodes = data.map((d) => ({ hx: d[0], hy: d[1], x: d[0], y: d[1], vx: 0, vy: 0, r: d[2], d, lit: 1, flash: 0, ph: rnd() * 6.3 }));
+    const links = [[0, 1], [1, 2], [2, 3], [3, 4], [2, 6], [6, 5], [5, 4], [6, 7], [7, 8], [5, 9], [1, 10], [10, 6], [4, 11], [9, 11], [0, 10]];
+    const rest = links.map(([a, b]) => Math.hypot(nodes[a].hx - nodes[b].hx, nodes[a].hy - nodes[b].hy));
+    const bg = []; for (let i = 0; i < 200; i++) bg.push({ x: rnd() * W, y: rnd() * H, z: [.3, .6, 1][i % 3], ph: rnd() * 6.3 });
+    const parts = []; const ripples = [];
+    let grab = -1, sel = -1, selT = 0, moved = 0, t0 = 0, lastShown = 12;
+    this.timeNow = 1000; this.timeTarget = 1000;
+    const ptr = { x: -999, y: -999, on: false };
+
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+    const nearest = (p) => { let best = -1, bd = 40; nodes.forEach((n, i) => { if (n.lit < .5) return; const d = Math.hypot(n.x - p.x, n.y - p.y); if (d < bd) { bd = d; best = i; } }); return best; };
+    const down = (e) => { const p = pos(e); grab = nearest(p); moved = 0; t0 = performance.now(); ptr.x = p.x; ptr.y = p.y; if (grab >= 0) cv.setPointerCapture && cv.setPointerCapture(e.pointerId); };
+    const move = (e) => {
+      const p = pos(e); moved += Math.abs(p.x - ptr.x) + Math.abs(p.y - ptr.y); ptr.x = p.x; ptr.y = p.y; ptr.on = true;
+      if (grab >= 0) { const n = nodes[grab]; n.vx = (p.x - n.x) * .5; n.vy = (p.y - n.y) * .5; n.x = p.x; n.y = p.y; }
+    };
+    const up = () => {
+      if (grab >= 0 && moved < 8 && performance.now() - t0 < 400) {
+        sel = sel === grab ? -1 : grab; selT = 0;
+        const n = nodes[grab]; burst(n.x, n.y, 18);
+        const d = n.d;
+        this.setState(sel >= 0 ? { sel: { title: d[3], when: d[4], meta: d[5] }, selKey: Date.now() } : { sel: null });
+      } else if (grab < 0 && moved < 8) { sel = -1; this.setState({ sel: null }); }
+      grab = -1;
+    };
+    const leave = () => { ptr.on = false; };
+    cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move);
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', leave);
+    this.cleanup = () => { cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); cv.removeEventListener('pointerleave', leave); };
+    const burst = (x, y, n) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.28, v = 1 + rnd() * 3; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1 }); } ripples.push({ x, y, r: 3, life: 1 }); };
+
+    let lastT = performance.now();
+
+    const mkGhost = (gc) => {
+      const gh = { list: [], t0: performance.now(), idle: performance.now() - 4600, n: 0, max: 4, done: false };
+      gh.set = (list, max) => { gh.list = list; gh.t0 = performance.now(); gh.idle = performance.now() - 4600; gh.n = 0; gh.done = false; if (max) gh.max = max; };
+      gh.touch = () => { gh.idle = performance.now(); gh.n++; if (gh.n >= gh.max) gh.done = true; };
+      gh.retire = () => { gh.done = true; };
+      gh.show = () => { gh.done = false; gh.idle = -1e9; gh.t0 = performance.now(); };
+      const pt = (p) => (typeof p === 'function' ? p() : p);
+      const at = (P, k) => { if (P.length === 1) return P[0]; const sg = (P.length - 1) * k, i = Math.min(P.length - 2, Math.floor(sg)), f = sg - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f]; };
+      const ez = (t) => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+      const cl = (v) => Math.max(0, Math.min(1, v));
+      gh.draw = (now) => {
+        if (gh.done || !gh.list.length || now - gh.idle < 6500) return;
+        const L = gh.list.filter((d) => !d.if || d.if()); if (!L.length) return;
+        const CY = 3400, el = now - Math.max(gh.t0, gh.idle + 6500), d = L[Math.floor(el / CY) % L.length], k = (el % CY) / 2700; if (k > 1) return;
+        const P = d.pts.map(pt); if (P.some((p) => !p || isNaN(p[0]))) return;
+        const fade = Math.min(1, k * 7, (1 - k) * 7);
+        let x, y, press = 0, ring = -1, rip = -1, s = 0;
+        if (d.kind === 'tap') { const a = ez(cl(k / .45)); x = P[0][0] + (1 - a) * 34; y = P[0][1] + (1 - a) * 46; press = k > .45 && k < .6 ? 1 : 0; if (k > .45) rip = (k - .45) / .55; }
+        else if (d.kind === 'hold') { const a = ez(cl(k / .2)); x = P[0][0] + (1 - a) * 34; y = P[0][1] + (1 - a) * 46; press = k > .2 && k < .9 ? 1 : 0; ring = cl((k - .22) / .6); }
+        else { s = d.kind === 'flick' ? Math.pow(cl((k - .35) / .2), 2) : ez(cl((k - .2) / .6)); [x, y] = at(P, s); press = k > .15 && k < (d.kind === 'flick' ? .58 : .84) ? 1 : 0; }
+        gc.save();
+        if (d.kind === 'drag' || d.kind === 'flick') { for (let j = 1; j < 14; j++) { const q = at(P, Math.max(0, s - j * .035)); gc.globalAlpha = fade * press * (1 - j / 14) * .55; gc.fillStyle = '#B9FFE4'; gc.beginPath(); gc.arc(q[0], q[1], 3.2 - j * .18, 0, 6.28); gc.fill(); } }
+        if (rip >= 0) { gc.globalAlpha = fade * (1 - rip); gc.strokeStyle = '#B9FFE4'; gc.lineWidth = 2; gc.beginPath(); gc.arc(x, y, 14 + rip * 34, 0, 6.28); gc.stroke(); }
+        const R = press ? 13 : 17;
+        const g = gc.createRadialGradient(x, y, 0, x, y, R * 2.4); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.45, 'rgba(185,255,228,.22)'); g.addColorStop(1, 'rgba(185,255,228,0)');
+        gc.globalAlpha = fade; gc.fillStyle = g; gc.beginPath(); gc.arc(x, y, R * 2.4, 0, 6.28); gc.fill();
+        gc.lineWidth = 2; gc.strokeStyle = 'rgba(255,255,255,.9)'; gc.beginPath(); gc.arc(x, y, R, 0, 6.28); gc.stroke();
+        gc.fillStyle = '#fff'; gc.beginPath(); gc.arc(x, y, 3, 0, 6.28); gc.fill();
+        if (ring >= 0) { gc.strokeStyle = '#6EF0C2'; gc.lineWidth = 3; gc.beginPath(); gc.arc(x, y, 26, -1.57, -1.57 + ring * 6.28); gc.stroke(); }
+        if (d.label) { gc.font = "700 11px 'Space Grotesk', sans-serif"; gc.textAlign = 'left'; const tw = gc.measureText(d.label.toUpperCase()).width + 16; const lx = Math.min(x + 24, 390 - tw - 6), ly = y - 34; gc.globalAlpha = fade * .95; gc.fillStyle = 'rgba(6,9,20,.75)'; gc.beginPath(); if (gc.roundRect) gc.roundRect(lx, ly, tw, 22, 11); else gc.rect(lx, ly, tw, 22); gc.fill(); gc.strokeStyle = 'rgba(110,240,194,.5)'; gc.lineWidth = 1; gc.stroke(); gc.fillStyle = '#B9FFE4'; gc.fillText(d.label.toUpperCase(), lx + 8, ly + 15); }
+        gc.restore();
+      };
+      return gh;
+    };
+    const gh = mkGhost(ctx); cv.addEventListener('pointerdown', gh.touch);
+    gh.set([{ kind: 'drag', pts: [() => [nodes[3].hx, nodes[3].hy], () => [nodes[3].hx + (nodes[3].hx > W / 2 ? -80 : 80), nodes[3].hy + 60]], label: 'stretch' }, { kind: 'tap', pts: [() => [nodes[5].x, nodes[5].y]], label: 'open' }], 5);
+    const frame = (now) => {
+      if (this.dead) return;
+      const dt = Math.min(40, now - lastT) / 16.7; lastT = now; const t = now / 1000;
+
+      // time: scrub or autoplay
+      if (this.playing) {
+        this.timeNow = Math.min(1000, this.timeNow + 4 * dt); this.timeTarget = this.timeNow;
+        if (Math.floor(this.timeNow) % 20 < 4) this.setState({ time: Math.round(this.timeNow) });
+        if (this.timeNow >= 1000) { this.playing = false; this.setState({ playing: false, time: 1000 }); }
+      } else { this.timeNow += (this.timeTarget - this.timeNow) * .25; }
+      let shown = 0;
+      nodes.forEach((n) => {
+        const on = this.timeNow >= n.d[7];
+        if (on && n.lit < .5) { n.flash = 1; burst(n.x, n.y, 22); if (navigator.vibrate) navigator.vibrate(6); }
+        n.lit += ((on ? 1 : 0) - n.lit) * .15; if (on) shown++;
+        n.flash = Math.max(0, n.flash - .03 * dt);
+      });
+      if (shown !== lastShown) { lastShown = shown; this.setState({ shown }); }
+
+      // springs: home anchor + links (soft body)
+      for (let it = 0; it < 2; it++) {
+        links.forEach(([a, b], i) => {
+          const A = nodes[a], Bn = nodes[b]; const dx = Bn.x - A.x, dy = Bn.y - A.y, d = Math.hypot(dx, dy) || 1;
+          const f = (d - rest[i]) * .02; const fx = dx / d * f, fy = dy / d * f;
+          if (a !== grab) { A.vx += fx; A.vy += fy; } if (b !== grab) { Bn.vx -= fx; Bn.vy -= fy; }
+        });
+      }
+      nodes.forEach((n, i) => {
+        if (i === grab) return;
+        n.vx += (n.hx - n.x) * .012 + Math.sin(t * .8 + n.ph) * .02; n.vy += (n.hy - n.y) * .012 + Math.cos(t * .7 + n.ph) * .02;
+        // stars shy away from your finger a little
+        if (ptr.on && grab < 0) { const dx = n.x - ptr.x, dy = n.y - ptr.y, d = Math.hypot(dx, dy); if (d < 70) { n.vx += dx / d * (1 - d / 70) * .9; n.vy += dy / d * (1 - d / 70) * .9; } }
+        n.vx *= .9; n.vy *= .9; n.x += n.vx * dt; n.y += n.vy * dt;
+      });
+
+      // draw
+      const grd = ctx.createRadialGradient(W * .5, H * .45, 10, W * .5, H * .45, 520);
+      grd.addColorStop(0, '#12403A'); grd.addColorStop(.6, '#0A1424'); grd.addColorStop(1, '#060914');
+      ctx.globalAlpha = 1; ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff';
+      for (const s of bg) { ctx.globalAlpha = (.25 + .35 * Math.sin(t * 1.4 + s.ph)) * s.z; ctx.fillRect(s.x, s.y, 1.3 * s.z, 1.3 * s.z); }
+      const dim = sel >= 0 ? .25 : 1;
+      links.forEach(([a, b]) => {
+        const A = nodes[a], Bn = nodes[b]; const l = Math.min(A.lit, Bn.lit); if (l < .02) return;
+        const stretch = Math.min(1, Math.abs(Math.hypot(Bn.x - A.x, Bn.y - A.y) - rest[links.findIndex((q) => q[0] === a && q[1] === b)]) / 60);
+        ctx.globalAlpha = (.3 + stretch * .6) * l * (sel >= 0 && (a === sel || b === sel) ? 1 : dim);
+        ctx.strokeStyle = stretch > .2 ? '#B9FFE4' : '#6EF0C2'; ctx.lineWidth = 1 + stretch * 1.5;
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(A.x + (Bn.x - A.x) * l, A.y + (Bn.y - A.y) * l); ctx.stroke();
+      });
+      ctx.lineWidth = 1;
+      nodes.forEach((n, i) => {
+        if (n.lit < .02) return;
+        const a = (i === sel ? 1 : dim) * n.lit * (.8 + .2 * Math.sin(t * 2 + n.ph));
+        star(n.x, n.y, n.r * (1 + n.flash * 3) * (i === grab ? 1.5 : 1), a);
+      });
+      // selected star blooms into its photo
+      if (sel >= 0) {
+        selT = Math.min(1, selT + .06 * dt); const k = 1 - Math.pow(1 - selT, 3);
+        const n = nodes[sel]; const im = img[n.d[6]]; const size = 20 + k * 130;
+        const x = n.x + (W / 2 - n.x) * k, y = n.y + (360 - n.y) * k;
+        ctx.globalAlpha = .6 * k; ctx.strokeStyle = '#B9FFE4'; ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(x, y); ctx.stroke();
+        star(x, y, 8 + k * 14, .5 * k);
+        if (im && im.complete) { ctx.globalAlpha = k; ctx.drawImage(im, x - size / 2, y - size / 2, size, size); ctx.strokeStyle = '#6EF0C2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - size / 2, y - size / 2, size, size); ctx.lineWidth = 1; }
+      }
+      for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vx *= .94; p.vy *= .94; p.life -= .025 * dt; if (p.life <= 0) { parts.splice(i, 1); continue; } star(p.x, p.y, 1 + p.life, p.life); }
+      for (let i = ripples.length - 1; i >= 0; i--) { const r = ripples[i]; r.r += 2.5 * dt; r.life -= .025 * dt; if (r.life <= 0) { ripples.splice(i, 1); continue; } ctx.globalAlpha = r.life; ctx.strokeStyle = '#9FF2CF'; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.28); ctx.stroke(); }
+      if (grab >= 0) { ctx.globalAlpha = .9; ctx.fillStyle = '#E8F4EF'; ctx.font = "600 11px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center'; ctx.fillText('stretch me', nodes[grab].x, nodes[grab].y - 22); }
+      gh.draw(now);
+      ctx.globalAlpha = 1;
+      this.raf = requestAnimationFrame(frame);
+    };
+    this.raf = requestAnimationFrame(frame);
+  }
+}
+</script>
+</body>
+</html>

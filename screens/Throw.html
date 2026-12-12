@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>New memory · throw it into the sky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9FF2CF}a:hover{color:#D8FFEE}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.up{animation:up .5s .2s cubic-bezier(.2,.9,.2,1) both}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.nudge{animation:nudge 1.4s ease-in-out infinite}
+</style>
+<style>html,body{margin:0;height:100%;background:#03050c;overflow:hidden}body{display:flex;justify-content:center;align-items:flex-start}#dc-root{width:390px;height:844px;flex:none;transform-origin:50% 0}</style>
+<script src="dc-lite.js"></script>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-tpl">
+
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #060914; color: #E8F4EF; font-family: 'Space Grotesk', system-ui, sans-serif; user-select: none; -webkit-user-select: none">
+<canvas data-throw="1" ref="{{canvasRef}}" width="390" height="844" style="position: absolute; inset: 0; width: 390px; height: 844px; touch-action: none" aria-label="Drag the memory card and throw it up into the sky to save it as a star."></canvas>
+
+<div style="position: absolute; left: 0; right: 0; top: 0; padding: 18px 22px 0; pointer-events: none">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #8FA6A0; letter-spacing: .16em; margin-top: 4px"><a href="Compose.html" aria-label="Back" style="pointer-events: auto; height: 40px; width: 40px; border-radius: 999px; border: 1px solid rgba(110,240,194,.35); background: rgba(6,9,20,.35); color: #E8F4EF; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 16px; letter-spacing: 0">←</a><span>NEW MEMORY · ALEXANDRIA</span></div>
+</div>
+
+<sc-if value="{{landed}}" hint-placeholder-val="{{ false }}">
+<div class="up" style="position: absolute; left: 22px; right: 22px; top: 470px; text-align: center">
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; line-height: .95; letter-spacing: -.04em">Your sky has<br><span style="color: #6EF0C2; text-shadow: 0 0 24px #2FE0A0">129 stars</span></h1>
+<p style="margin: 12px 0 0; font-size: 14px; color: #8FA6A0">Corniche at sunset joined Alexandria.</p>
+<a href="Sky.html" style="display: inline-flex; margin: 22px 8px 0 0; height: 48px; padding: 0 24px; border-radius: 999px; background: #6EF0C2; color: #06110D; font-weight: 700; align-items: center; text-decoration: none">See it in your sky</a><button type="button" onClick="{{again}}" style="margin-top: 22px; height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid rgba(110,240,194,.4); background: transparent; color: #E8F4EF; font: inherit; font-weight: 700; cursor: pointer">Throw another</button>
+</div>
+</sc-if>
+<sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; right: 0; bottom: 30px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none">
+<span class="nudge" style="color: #6EF0C2; font-size: 22px">↑</span>
+<span style="font-size: 13px; color: #C7D6D1">{{hint}}</span>
+</div>
+</sc-if>
+</div>
+</template>
+<script type="text/x-dc">const NAMES = {"e2904ce9d7e62327968c3169a07a27f3": "dahab-day", "b9de8819c9b0a9b37f3810ee5a50a489": "city-day", "a44028fa74ee589f274b618a201c1cb2": "dahab-dusk", "0b7dadb17594bc8b3065a3b731700029": "coast-dusk", "5c3e948d21f2bf97bca8fd8d2eaeb5a8": "dahab-now"};
+
+class Component extends DCLogic {
+  componentDidMount() {
+    this.findT = setTimeout(() => { if (!this.cv) { const el = document.querySelector('canvas[data-throw]'); if (el) { this.cv = el; this.boot(); } } }, 60);
+  }
+  componentWillUnmount() { this.dead = true; clearTimeout(this.findT); if (this.raf) cancelAnimationFrame(this.raf); if (this.cleanup) this.cleanup(); }
+
+  renderVals() {
+    if (!this._ref) this._ref = (el) => { if (el && el !== this.cv) { this.cv = el; this.boot(); } };
+    const st = this.state || {};
+    return {
+      canvasRef: this._ref,
+      landed: st.phase === 'landed',
+      waiting: st.phase !== 'landed' && st.phase !== 'flying',
+      hint: st.weak ? 'Harder!' : '',
+      again: () => { if (this.reset) this.reset(); }
+    };
+  }
+
+  boot() {
+    if (this.started) return;
+    this.started = true;
+    const cv = this.cv, W = 390, H = 844, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const glow = document.createElement('canvas'); glow.width = glow.height = 64;
+    const g = glow.getContext('2d'); const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    rg.addColorStop(0, 'rgba(230,255,246,1)'); rg.addColorStop(.18, 'rgba(110,240,194,.9)'); rg.addColorStop(.45, 'rgba(47,181,136,.25)'); rg.addColorStop(1, 'rgba(47,181,136,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+    const star = (x, y, r, a) => { const s = r * 7; ctx.globalAlpha = Math.max(0, Math.min(1, a)); ctx.drawImage(glow, x - s, y - s, s * 2, s * 2); };
+    const photo = new Image(); photo.src = 'assets/city-day.jpg';
+
+    const bg = []; for (let i = 0; i < 220; i++) bg.push({ x: rnd() * W, y: rnd() * H, z: [.3, .6, 1][i % 3], ph: rnd() * 6.3 });
+    const cl = { x: 200, y: 210 };
+    const cs = [[-90, 20], [-30, -30], [40, 0], [90, 50], [10, 70], [-50, 80]].map(([dx, dy]) => ({ x: cl.x + dx, y: cl.y + dy, ph: rnd() * 6.3 }));
+    const links = [[0, 1], [1, 2], [2, 3], [2, 4], [4, 5], [5, 0]];
+    const target = { x: cl.x + 100, y: cl.y - 50 };
+    const home = { x: W / 2, y: 640 };
+    const card = { x: home.x, y: home.y, vx: 0, vy: 0, rot: 0, s: 1, a: 1 };
+    let phase = 'idle', drag = false, last = null, hist = [], parts = [], ripples = [], landedAt = 0, newStar = null, flyT = 0;
+    const ptr = { x: 0, y: 0, ox: 0, oy: 0 };
+
+    this.reset = () => { Object.assign(card, { x: home.x, y: home.y + 300, vx: 0, vy: -18, rot: 0, s: 1, a: 1 }); phase = 'return'; newStar = null; this.setState({ phase: 'idle', weak: false }); };
+
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+    const onCard = (p) => Math.abs(p.x - card.x) < 90 && Math.abs(p.y - card.y) < 115;
+    const down = (e) => {
+      const p = pos(e);
+      if ((phase === 'idle' || phase === 'return') && onCard(p)) {
+        drag = true; phase = 'idle'; cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+        ptr.ox = p.x - card.x; ptr.oy = p.y - card.y; hist = [{ x: p.x, y: p.y, t: performance.now() }];
+      }
+    };
+    const move = (e) => {
+      const p = pos(e); ptr.x = p.x; ptr.y = p.y;
+      if (!drag) return;
+      const nx = p.x - ptr.ox, ny = p.y - ptr.oy;
+      card.rot += ((nx - card.x) * .02 - card.rot) * .3;
+      card.x = nx; card.y = ny;
+      hist.push({ x: p.x, y: p.y, t: performance.now() }); if (hist.length > 6) hist.shift();
+    };
+    const up = () => {
+      if (!drag) return; drag = false;
+      const a = hist[0], b = hist[hist.length - 1]; const dt = Math.max(16, b.t - a.t);
+      const vx = (b.x - a.x) / dt * 16, vy = (b.y - a.y) / dt * 16;
+      if (vy < -9 && card.y < home.y + 40) {
+        phase = 'flying'; flyT = 0; card.vx = vx; card.vy = vy;
+        if (navigator.vibrate) navigator.vibrate(12);
+        this.setState({ phase: 'flying' });
+      } else {
+        phase = 'return'; card.vx = vx * .5; card.vy = vy * .5;
+        this.setState({ weak: vy < -2 });
+      }
+    };
+    cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move);
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    this.cleanup = () => { cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); };
+
+    const burst = (x, y, n, sp) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.28, v = (.5 + rnd()) * sp; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1 }); } ripples.push({ x, y, r: 4, life: 1 }); };
+
+    let lastT = performance.now();
+
+    const mkGhost = (gc) => {
+      const gh = { list: [], t0: performance.now(), idle: performance.now() - 4600, n: 0, max: 4, done: false };
+      gh.set = (list, max) => { gh.list = list; gh.t0 = performance.now(); gh.idle = performance.now() - 4600; gh.n = 0; gh.done = false; if (max) gh.max = max; };
+      gh.touch = () => { gh.idle = performance.now(); gh.n++; if (gh.n >= gh.max) gh.done = true; };
+      gh.retire = () => { gh.done = true; };
+      gh.show = () => { gh.done = false; gh.idle = -1e9; gh.t0 = performance.now(); };
+      const pt = (p) => (typeof p === 'function' ? p() : p);
+      const at = (P, k) => { if (P.length === 1) return P[0]; const sg = (P.length - 1) * k, i = Math.min(P.length - 2, Math.floor(sg)), f = sg - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f]; };
+      const ez = (t) => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+      const cl = (v) => Math.max(0, Math.min(1, v));
+      gh.draw = (now) => {
+        if (gh.done || !gh.list.length || now - gh.idle < 6500) return;
+        const L = gh.list.filter((d) => !d.if || d.if()); if (!L.length) return;
+        const CY = 3400, el = now - Math.max(gh.t0, gh.idle + 6500), d = L[Math.floor(el / CY) % L.length], k = (el % CY) / 2700; if (k > 1) return;
+        const P = d.pts.map(pt); if (P.some((p) => !p || isNaN(p[0]))) return;
+        const fade = Math.min(1, k * 7, (1 - k) * 7);
+        let x, y, press = 0, ring = -1, rip = -1, s = 0;
+        if (d.kind === 'tap') { const a = ez(cl(k / .45)); x = P[0][0] + (1 - a) * 34; y = P[0][1] + (1 - a) * 46; press = k > .45 && k < .6 ? 1 : 0; if (k > .45) rip = (k - .45) / .55; }
+        else if (d.kind === 'hold') { const a = ez(cl(k / .2)); x = P[0][0] + (1 - a) * 34; y = P[0][1] + (1 - a) * 46; press = k > .2 && k < .9 ? 1 : 0; ring = cl((k - .22) / .6); }
+        else { s = d.kind === 'flick' ? Math.pow(cl((k - .35) / .2), 2) : ez(cl((k - .2) / .6)); [x, y] = at(P, s); press = k > .15 && k < (d.kind === 'flick' ? .58 : .84) ? 1 : 0; }
+        gc.save();
+        if (d.kind === 'drag' || d.kind === 'flick') { for (let j = 1; j < 14; j++) { const q = at(P, Math.max(0, s - j * .035)); gc.globalAlpha = fade * press * (1 - j / 14) * .55; gc.fillStyle = '#B9FFE4'; gc.beginPath(); gc.arc(q[0], q[1], 3.2 - j * .18, 0, 6.28); gc.fill(); } }
+        if (rip >= 0) { gc.globalAlpha = fade * (1 - rip); gc.strokeStyle = '#B9FFE4'; gc.lineWidth = 2; gc.beginPath(); gc.arc(x, y, 14 + rip * 34, 0, 6.28); gc.stroke(); }
+        const R = press ? 13 : 17;
+        const g = gc.createRadialGradient(x, y, 0, x, y, R * 2.4); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.45, 'rgba(185,255,228,.22)'); g.addColorStop(1, 'rgba(185,255,228,0)');
+        gc.globalAlpha = fade; gc.fillStyle = g; gc.beginPath(); gc.arc(x, y, R * 2.4, 0, 6.28); gc.fill();
+        gc.lineWidth = 2; gc.strokeStyle = 'rgba(255,255,255,.9)'; gc.beginPath(); gc.arc(x, y, R, 0, 6.28); gc.stroke();
+        gc.fillStyle = '#fff'; gc.beginPath(); gc.arc(x, y, 3, 0, 6.28); gc.fill();
+        if (ring >= 0) { gc.strokeStyle = '#6EF0C2'; gc.lineWidth = 3; gc.beginPath(); gc.arc(x, y, 26, -1.57, -1.57 + ring * 6.28); gc.stroke(); }
+        if (d.label) { gc.font = "700 11px 'Space Grotesk', sans-serif"; gc.textAlign = 'left'; const tw = gc.measureText(d.label.toUpperCase()).width + 16; const lx = Math.min(x + 24, 390 - tw - 6), ly = y - 34; gc.globalAlpha = fade * .95; gc.fillStyle = 'rgba(6,9,20,.75)'; gc.beginPath(); if (gc.roundRect) gc.roundRect(lx, ly, tw, 22, 11); else gc.rect(lx, ly, tw, 22); gc.fill(); gc.strokeStyle = 'rgba(110,240,194,.5)'; gc.lineWidth = 1; gc.stroke(); gc.fillStyle = '#B9FFE4'; gc.fillText(d.label.toUpperCase(), lx + 8, ly + 15); }
+        gc.restore();
+      };
+      return gh;
+    };
+    const gh = mkGhost(ctx); cv.addEventListener('pointerdown', gh.touch);
+    gh.set([{ kind: 'flick', pts: [[195, 660], [195, 330]], label: 'fling', if: () => phase === 'idle' }], 3);
+    const frame = (now) => {
+      if (this.dead) return;
+      const dt = Math.min(40, now - lastT) / 16.7; lastT = now; const t = now / 1000;
+
+      // physics
+      if (phase === 'return') {
+        card.vx += (home.x - card.x) * .08; card.vy += (home.y - card.y) * .08;
+        card.vx *= .78; card.vy *= .78; card.x += card.vx * dt; card.y += card.vy * dt;
+        card.rot *= .85;
+        if (Math.hypot(card.x - home.x, card.y - home.y) < .5 && Math.hypot(card.vx, card.vy) < .2) { phase = 'idle'; card.x = home.x; card.y = home.y; }
+      } else if (phase === 'flying') {
+        flyT += dt / 60;
+        // steer toward the landing spot like a homing comet
+        const dx = target.x - card.x, dy = target.y - card.y, d = Math.hypot(dx, dy);
+        const steer = Math.min(1, flyT * 1.4);
+        card.vx += (dx / d * 14 - card.vx) * .08 * steer; card.vy += (dy / d * 14 - card.vy) * .08 * steer;
+        card.x += card.vx * dt; card.y += card.vy * dt;
+        card.s = Math.max(.04, card.s * .955); card.rot += .12 * dt;
+        parts.push({ x: card.x + (rnd() - .5) * 30 * card.s, y: card.y + (rnd() - .5) * 30 * card.s, vx: -card.vx * .1, vy: -card.vy * .1, life: .8 });
+        if (d < 14 || card.s < .06) {
+          phase = 'landed'; landedAt = now; newStar = { x: target.x, y: target.y };
+          burst(target.x, target.y, 60, 4); if (navigator.vibrate) navigator.vibrate([10, 40, 18]);
+          this.setState({ phase: 'landed' });
+        }
+      } else if (phase === 'idle' && !drag) {
+        card.y = home.y + Math.sin(t * 2) * 4; card.rot = Math.sin(t * 1.3) * .015;
+      }
+
+      // draw sky
+      const grd = ctx.createRadialGradient(W * .55, H * .25, 10, W * .55, H * .25, 560);
+      grd.addColorStop(0, '#123A33'); grd.addColorStop(.6, '#0A1424'); grd.addColorStop(1, '#060914');
+      ctx.globalAlpha = 1; ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+      const lift = Math.max(0, Math.min(1, (home.y - card.y) / 400));
+      ctx.fillStyle = '#fff';
+      for (const s of bg) {
+        const y = (s.y + (phase === 'flying' ? flyT * 400 * s.z : 0) + lift * 40 * s.z) % H;
+        ctx.globalAlpha = (.3 + .4 * Math.sin(t * 1.6 + s.ph)) * s.z;
+        ctx.fillRect(s.x, y, 1.4 * s.z, 1.4 * s.z);
+      }
+      // cluster brightens as the memory rises toward it
+      const excite = phase === 'flying' ? 1 : lift;
+      ctx.strokeStyle = '#6EF0C2'; ctx.lineWidth = 1; ctx.globalAlpha = .3 + excite * .4;
+      ctx.beginPath(); for (const [a, b] of links) { ctx.moveTo(cs[a].x, cs[a].y); ctx.lineTo(cs[b].x, cs[b].y); } ctx.stroke();
+      for (const s of cs) star(s.x + Math.sin(t + s.ph) * excite * 2, s.y, 2.2 + excite * 1.2, .8 + .2 * Math.sin(t * 2 + s.ph));
+      ctx.globalAlpha = .8; ctx.fillStyle = '#E8F4EF'; ctx.font = "800 16px 'Bricolage Grotesque', sans-serif"; ctx.textAlign = 'center';
+      ctx.fillText('Alexandria', cl.x, cl.y + 120); ctx.font = "500 11px 'Space Grotesk', sans-serif"; ctx.fillStyle = '#8FA6A0';
+      ctx.fillText(newStar ? '10 memories' : '9 memories', cl.x, cl.y + 136);
+      // landing target appears while you aim
+      if (phase !== 'landed' && excite > .05) {
+        ctx.globalAlpha = excite * (.5 + .3 * Math.sin(t * 6)); ctx.setLineDash([3, 5]);
+        ctx.beginPath(); ctx.arc(target.x, target.y, 16 + Math.sin(t * 4) * 3, 0, 6.28); ctx.stroke(); ctx.setLineDash([]);
+        ctx.globalAlpha = excite * .35; ctx.beginPath(); ctx.moveTo(cs[2].x, cs[2].y); ctx.lineTo(target.x, target.y); ctx.stroke();
+      }
+      if (newStar) {
+        const age = Math.min(1, (now - landedAt) / 900);
+        ctx.globalAlpha = .7; ctx.strokeStyle = '#B9FFE4'; ctx.lineWidth = 1.6; ctx.beginPath();
+        ctx.moveTo(cs[2].x, cs[2].y); ctx.lineTo(cs[2].x + (newStar.x - cs[2].x) * age, cs[2].y + (newStar.y - cs[2].y) * age); ctx.stroke(); ctx.lineWidth = 1;
+        star(newStar.x, newStar.y, 3.4 + (1 - age) * 9, 1);
+        ctx.globalAlpha = age; ctx.fillStyle = '#E8F4EF'; ctx.font = "600 11px 'Space Grotesk', sans-serif"; ctx.textAlign = 'left';
+        ctx.fillText('Corniche at sunset', newStar.x + 12, newStar.y - 8);
+      }
+
+      // particles
+      for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vx *= .95; p.vy *= .95; p.life -= .018 * dt; if (p.life <= 0) { parts.splice(i, 1); continue; } star(p.x, p.y, 1 + p.life, p.life); }
+      for (let i = ripples.length - 1; i >= 0; i--) { const r = ripples[i]; r.r += 3 * dt; r.life -= .02 * dt; if (r.life <= 0) { ripples.splice(i, 1); continue; } ctx.globalAlpha = r.life; ctx.strokeStyle = '#9FF2CF'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.28); ctx.stroke(); ctx.lineWidth = 1; }
+
+      // the memory card
+      if (phase !== 'landed') {
+        ctx.save(); ctx.translate(card.x, card.y); ctx.rotate(card.rot); ctx.scale(card.s, card.s);
+        ctx.globalAlpha = 1;
+        const glowA = .25 + lift * .6 + (phase === 'flying' ? .6 : 0);
+        star(0, 0, 18 * (1 + lift), glowA * .6);
+        ctx.globalAlpha = 1; ctx.fillStyle = '#0D161E'; ctx.fillRect(-82, -105, 164, 214);
+        ctx.strokeStyle = 'rgba(110,240,194,' + (.3 + lift * .7) + ')'; ctx.strokeRect(-82, -105, 164, 214);
+        if (photo.complete) ctx.drawImage(photo, -74, -97, 148, 148);
+        ctx.fillStyle = '#E8F4EF'; ctx.font = "800 15px 'Bricolage Grotesque', sans-serif"; ctx.textAlign = 'left';
+        ctx.fillText('Corniche at sunset', -74, 72); ctx.fillStyle = '#8FA6A0'; ctx.font = "500 11px 'Space Grotesk', sans-serif";
+        ctx.fillText('8 Nov 2026 · Alexandria', -74, 91);
+        ctx.restore();
+      }
+      gh.draw(now);
+      ctx.globalAlpha = 1;
+      this.raf = requestAnimationFrame(frame);
+    };
+    this.raf = requestAnimationFrame(frame);
+  }
+}
+</script>
+</body>
+</html>
