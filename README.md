@@ -1,6 +1,6 @@
-# Dawenha — Constellation UI
+# Layaly — Constellation UI
 
-Interactive prototype of the Dawenha app design. Every memory is a star and every place is a constellation. All 23 screens are playable in the browser, with their real interactions: tap, drag, hold and fling. The screens link to each other like the real app. If you stop for a few seconds, a glowing "ghost finger" shows you what to try.
+Interactive prototype of the Layaly app design. Every memory is a star and every place is a constellation. All 23 screens are playable in the browser, with their real interactions: tap, drag, hold and fling. The screens link to each other like the real app. If you stop for a few seconds, a glowing "ghost finger" shows you what to try.
 
 ## Open it
 

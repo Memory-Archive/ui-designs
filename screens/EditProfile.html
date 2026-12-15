@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>Dawenha · Edit profile</title>
+<title>Layaly · Edit profile</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <style>
@@ -49,7 +49,7 @@ a{color:#9FF2CF}a:hover{color:#D8FFEE}
 <button type="button" onClick="{{photo}}" aria-label="{{photoLabel}}" style="position: absolute; left: 226px; top: 248px; width: 38px; height: 38px; border-radius: 50%; border: 2px solid #060914; background: #6EF0C2; color: #06110D; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 3; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></button>
 <div style="position: absolute; left: 22px; right: 22px; top: 350px; display: grid; gap: 12px">
   <label><span class="lab">NAME</span><input class="field" value="Rama Adel" onInput="{{name}}" aria-label="Name"></label>
-  <label><span class="lab">EMAIL</span><input class="field" type="email" value="rama@dawenha.app" onInput="{{key}}" aria-label="Email"></label>
+  <label><span class="lab">EMAIL</span><input class="field" type="email" value="rama@layaly.app" onInput="{{key}}" aria-label="Email"></label>
   <label><span class="lab">BIO</span><textarea class="field" onInput="{{key}}" style="height: 74px; padding-top: 12px; resize: none" aria-label="Bio">Collecting the small moments.</textarea></label>
   <div><span class="lab">STAR COLOUR</span><div style="display: flex; gap: 10px">
     <sc-for list="{{cols}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.go}}" aria-label="{{c.n}}" style="width: 40px; height: 40px; border-radius: 50%; background: {{c.v}}; border: 2px solid {{c.b}}; box-shadow: 0 0 14px {{c.v}}; cursor: pointer"></button></sc-for>
