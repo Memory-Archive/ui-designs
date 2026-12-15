@@ -1,4 +1,4 @@
-/* dc-lite: a tiny runtime that plays the Dawenha design screens in any browser.
+/* dc-lite: a tiny runtime that plays the Layaly design screens in any browser.
    It reads the screen's <template id="dc-tpl"> and its Component class, fills in
    {{holes}}, <sc-if> and <sc-for>, wires on* handlers, and re-renders on setState
    while keeping the <canvas> (and any focused input) untouched. */
